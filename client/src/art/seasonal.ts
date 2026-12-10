@@ -3,7 +3,7 @@ import { PixelBuf } from './core/pixbuf';
 import type { BufSprite } from './core/sprite';
 
 export type SeasonalProp = 'tree' | 'gift' | 'pumpkin' | 'ghost' | 'wreath' | 'bat' | 'drum' | 'balloons' | 'mask'
-  | 'bonfire' | 'corn' | 'lantern' | 'trophy' | 'ball' | 'flag' | 'neon' | 'drone';
+  | 'bonfire' | 'corn' | 'lantern' | 'trophy' | 'ball' | 'flag' | 'neon' | 'drone' | 'banner' | 'dog' | 'star';
 
 export function renderSeasonalProp(kind: SeasonalProp): BufSprite {
   const b = new PixelBuf(40, 64);
@@ -166,6 +166,38 @@ export function renderSeasonalProp(kind: SeasonalProp): BufSprite {
     rect(11, 46, 2, 3, '#4a4e75');
     rect(28, 46, 2, 3, '#4a4e75');
     b.set(20, 55, '#ff3fb4');
+  } else if (kind === 'banner') {
+    // Bandeira listrada com o quadro preto e a estrela solitária.
+    b.shadow(20, 59, 8, 2, '#252c39', 0.2);
+    b.vline(8, 24, 59, '#8a8f9c');
+    for (let i = 0; i < 7; i++) rect(9, 26 + i * 3, 25, 3, i % 2 ? '#f4f4f4' : '#17181c');
+    rect(9, 26, 13, 12, '#17181c');
+    rect(15, 28, 1, 2, '#ffffff');
+    rect(12, 30, 7, 2, '#ffffff');
+    rect(13, 32, 5, 2, '#ffffff');
+    rect(13, 34, 2, 2, '#ffffff');
+    rect(16, 34, 2, 2, '#ffffff');
+  } else if (kind === 'dog') {
+    // Biriba, o cachorrinho preto e branco.
+    b.shadow(20, 59, 11, 2, '#252c39', 0.2);
+    rect(14, 49, 15, 7, '#f4f4f4');
+    rect(20, 49, 6, 4, '#17181c');
+    for (const x of [14, 18, 22, 26]) rect(x, 56, 3, 4, '#f4f4f4');
+    rect(9, 43, 9, 9, '#f4f4f4');
+    rect(9, 43, 4, 5, '#17181c');
+    rect(8, 42, 3, 7, '#17181c');
+    rect(17, 42, 2, 5, '#17181c');
+    rect(15, 46, 1, 2, '#17181c');
+    rect(8, 49, 3, 2, '#17181c');
+    rect(29, 45, 2, 6, '#17181c');
+  } else if (kind === 'star') {
+    rect(11, 37, 19, 21, '#17181c');
+    rect(20, 39, 2, 4, '#ffffff');
+    rect(19, 43, 4, 3, '#ffffff');
+    rect(13, 46, 16, 3, '#ffffff');
+    rect(16, 49, 10, 3, '#ffffff');
+    rect(17, 52, 3, 3, '#ffffff');
+    rect(22, 52, 3, 3, '#ffffff');
   } else {
     rect(18, 51, 5, 6, '#47344f');
     rect(10, 50, 9, 4, '#47344f');

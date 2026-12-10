@@ -1554,6 +1554,19 @@ function drawCostume(dc: Dc, costume: CharacterFrameRequest['costume']): void {
     b.rect(x + 9, y - 4, 3, 2, '#ff3fb4');
     b.rect(x + 1, y + 3, 2, 5, '#35f0e0');
     b.hline(x + 2, x + 11, y + 2, '#2a2450');
+  } else if (costume === 'starcap') {
+    // Boné preto com a estrela branca.
+    b.rect(x + 2, y, 10, 5, '#17181c');
+    b.hline(x, x + 13, y + 4, '#17181c');
+    b.set(x + 7, y, '#ffffff');
+    b.hline(x + 5, x + 9, y + 1, '#ffffff');
+    b.hline(x + 6, x + 8, y + 2, '#ffffff');
+    b.set(x + 6, y + 3, '#ffffff');
+    b.set(x + 8, y + 3, '#ffffff');
+  } else if (costume === 'scarf') {
+    // Cachecol listrado, com uma ponta solta.
+    for (let i = 0; i < 12; i++) b.vline(x + 1 + i, y + 13, y + 14, i % 4 < 2 ? '#17181c' : '#f4f4f4');
+    for (let i = 0; i < 5; i++) b.hline(x + 9, x + 11, y + 15 + i, i % 2 ? '#f4f4f4' : '#17181c');
   } else {
     // Gola da capa: rosto e crachá continuam visíveis.
     b.rect(x, y + 12, 2, 5, '#702743');

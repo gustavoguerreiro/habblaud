@@ -146,7 +146,7 @@ export class SettingsPopover implements UiComponent {
     this.daylight.row.append(h('span', { class: 'ui-set__hint', text: tr('Automático: céu, luzes e sol nas janelas seguem a hora local.') }));
     this.theme = segmented<UiPrefs['theme']>(
       tr('Tema do escritório'),
-      [['auto', tr('Automático')], ['none', tr('Nenhum')], ['christmas', tr('Natal')], ['halloween', tr('Halloween')], ['carnival', tr('Carnaval')], ['junina', tr('Festa Junina')], ['worldcup', tr('Copa')], ['cyberpunk', tr('Cyberpunk')]],
+      [['auto', tr('Automático')], ['none', tr('Nenhum')], ['christmas', tr('Natal')], ['halloween', tr('Halloween')], ['carnival', tr('Carnaval')], ['junina', tr('Festa Junina')], ['worldcup', tr('Copa')], ['cyberpunk', tr('Cyberpunk')], ['botafogo', tr('Botafogo')]],
       (v) => {
         ctx.updatePrefs({ theme: v });
         // Com o World ligado e a conta aprovada, o tema também vai para o prédio (clicar de novo reenvia).
@@ -154,7 +154,7 @@ export class SettingsPopover implements UiComponent {
       },
     );
     this.theme.row.querySelector('.ui-seg')?.classList.add('ui-seg--wrap');
-    this.theme.row.append(h('span', { class: 'ui-set__hint', text: tr('Automático: Halloween em outubro e Natal de 1º de novembro a 26 de dezembro; no resto do ano, o visual original. Nenhum: sempre o original. Carnaval, Festa Junina, Copa e Cyberpunk não vão para o prédio do Habblaud World.') }));
+    this.theme.row.append(h('span', { class: 'ui-set__hint', text: tr('Automático: Halloween em outubro e Natal de 1º de novembro a 26 de dezembro; no resto do ano, o visual original. Nenhum: sempre o original. Carnaval, Festa Junina, Copa, Cyberpunk e Botafogo não vão para o prédio do Habblaud World.') }));
     this.coreLayout = segmented<UiPrefs['coreLayout']>(
       tr('Salas comuns'),
       [

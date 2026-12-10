@@ -12,6 +12,8 @@ do meio (0.**3**.0).
 
 ### Adicionado
 
+- **Tema do Botafogo:** preto e branco, estrela solitária nos tapetes e nos elevadores, bandeira, o Biriba no lugar das
+  plantas e personagens de boné ou cachecol. Também só local e por escolha fixa.
 - **Temas Festa Junina, Copa e Cyberpunk**, também só locais e por escolha fixa.
 - **Alerta de limite:** com 80% da janela de 5 horas usada, as bordas do escritório escurecem e um aviso aparece (a
   partir de 95%, vermelho).

@@ -2516,8 +2516,9 @@ export const FR: Readonly<Record<string, string>> = {
   "O build quebrou": "Le build a échoué",
   "Festa Junina": "Fête de la Saint-Jean",
   "Cyberpunk": "Cyberpunk",
+  "Botafogo": "Botafogo",
   "Carnaval": "Carnaval",
-  "Automático: Halloween em outubro e Natal de 1º de novembro a 26 de dezembro; no resto do ano, o visual original. Nenhum: sempre o original. Carnaval, Festa Junina, Copa e Cyberpunk não vão para o prédio do Habblaud World.": "Automatique : Halloween en octobre et Noël du 1er novembre au 26 décembre ; le reste de l'année, l'apparence d'origine. Aucun : toujours l'original. Carnaval, Saint-Jean, Coupe du monde et Cyberpunk ne sont pas envoyés à l'immeuble Habblaud World.",
+  "Automático: Halloween em outubro e Natal de 1º de novembro a 26 de dezembro; no resto do ano, o visual original. Nenhum: sempre o original. Carnaval, Festa Junina, Copa, Cyberpunk e Botafogo não vão para o prédio do Habblaud World.": "Automatique : Halloween en octobre et Noël du 1er novembre au 26 décembre ; le reste de l'année, l'apparence d'origine. Aucun : toujours l'original. Carnaval, Saint-Jean, Coupe du monde, Cyberpunk et Botafogo ne sont pas envoyés à l'immeuble Habblaud World.",
   "Os textos das atividades vêm do servidor: seguem HABBLAUD_LANG ou o idioma do sistema onde o Habblaud roda (o inglês, só com HABBLAUD_LANG=en).": "Les textes d'activité viennent du serveur : ils suivent HABBLAUD_LANG ou la langue du système où tourne Habblaud (l'anglais, seulement avec HABBLAUD_LANG=en).",
   "Aparência": "Apparence",
 

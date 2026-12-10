@@ -23,9 +23,15 @@ interface PartyStyle {
   glow: string;
   /** Confete caindo nas janelas. */
   snow: boolean;
+  /** Estrelas nos tapetes, no lugar do confete. */
+  stars?: boolean;
 }
 
 const PARTY: Partial<Record<SeasonalTheme, PartyStyle>> = {
+  botafogo: {
+    colors: ['#17181c', '#f4f4f4'], costumes: ['starcap', 'scarf'], big: ['banner', 'dog'], small: 'ball', elevator: 'star',
+    rug: '#24262c', wall: '#ffffff', wallMix: 0.55, trim: '#17181c', glow: '#ffffff', snow: true, stars: true,
+  },
   carnival: {
     colors: CARNIVAL, costumes: ['mask', 'headdress', 'clown'], big: ['drum', 'balloons'], small: 'balloons', elevator: 'mask',
     rug: '#1f8a6d', wall: '#ffd9ec', wallMix: 0.22, trim: '#b0388a', glow: '#ff9fd0', snow: true,
@@ -105,7 +111,14 @@ export function decorateSeasonalRug(ctx: CanvasRenderingContext2D, theme: Season
   for (let cx = x + 14; cx < x + w - 10; cx += 28) {
     const cy = Math.round(y + h / 2);
     const party = PARTY[theme];
-    if (party) {
+    if (party?.stars) {
+      ctx.fillStyle = '#f4f4f4';
+      ctx.fillRect(cx, cy - 4, 1, 3);
+      ctx.fillRect(cx - 4, cy - 1, 9, 1);
+      ctx.fillRect(cx - 2, cy, 5, 2);
+      ctx.fillRect(cx - 3, cy + 2, 2, 2);
+      ctx.fillRect(cx + 2, cy + 2, 2, 2);
+    } else if (party) {
       // Confete espalhado.
       for (const [i, [dx, dy]] of [[-8, -3], [-3, 2], [1, -4], [5, 3], [9, -1]].entries()) {
         ctx.fillStyle = pick(party.colors, i + cx);

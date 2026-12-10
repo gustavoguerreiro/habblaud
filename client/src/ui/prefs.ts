@@ -74,7 +74,7 @@ export function sanitizePrefs(raw: unknown): UiPrefs {
     liveliness: oneOf(o.liveliness, ['calm', 'normal', 'lively'] as const, d.liveliness),
     // preferências antigas: o interruptor "dia e noite" desligado vira "sempre dia"
     daylight: oneOf(o.daylight, ['auto', 'day', 'night'] as const, o.dayNight === false ? 'day' : d.daylight),
-    theme: oneOf(o.theme, ['auto', 'none', 'christmas', 'halloween', 'carnival', 'junina', 'worldcup', 'cyberpunk'] as const, d.theme),
+    theme: oneOf(o.theme, ['auto', 'none', 'christmas', 'halloween', 'carnival', 'junina', 'worldcup', 'cyberpunk', 'botafogo'] as const, d.theme),
     coreLayout: oneOf(o.coreLayout, ['full', 'compact'] as const, d.coreLayout),
     powerSave: bool(o.powerSave, d.powerSave),
     sound: bool(o.sound, d.sound),
