@@ -11147,3 +11147,65 @@ html.is-replay #world {
 .ui-world-chip__visitors[hidden] {
   display: none;
 }
+
+/* Alerta de limite de uso: bordas escurecidas sobre o escritório, sem atrapalhar os cliques. */
+.ui-limit {
+  z-index: 30;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 140px 30px rgba(60, 20, 10, 0.6);
+}
+
+.ui-limit--critical {
+  box-shadow: inset 0 0 180px 60px rgba(120, 14, 20, 0.7);
+  animation: ui-limit-pulse 1.6s ease-in-out infinite alternate;
+}
+
+.ui-limit__pill {
+  position: absolute;
+  top: 112px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 999px;
+  background: #7a4310;
+  color: #fff3dc;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.ui-limit--critical .ui-limit__pill {
+  background: #8c1c24;
+}
+
+.ui-limit__close {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: inherit;
+  font-size: 15px;
+}
+
+@keyframes ui-limit-pulse {
+  to {
+    opacity: 0.75;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-limit--critical {
+    animation: none;
+  }
+}
+
+/* Tema do escritório: opções demais para uma linha só. */
+.ui-seg--wrap {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(3, 1fr);
+}

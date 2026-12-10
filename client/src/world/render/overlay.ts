@@ -4,6 +4,7 @@
 // Organização: tudo o que flutua (placas, pílulas, balões, etiquetas) disputa espaço na tela.
 // Os itens são POSICIONADOS em ordem decrescente de prioridade (quem chega depois desvia, vira
 // só o ícone ou é descartado) e DESENHADOS em ordem crescente (o mais importante fica por cima).
+import { hash32 } from '../../../../shared/hash';
 import { TILE } from '../../art/api';
 import type { WorldOptions } from '../api';
 import type { Camera } from '../camera';
@@ -31,6 +32,10 @@ const CORE_FONT_SMALL = `600 9.5px ${UI_FONT}`;
 const signFont = (size: number) => `700 ${size}px ${UI_FONT}`;
 
 /** Largura máxima dos balões (o de alerta é maior: o motivo é a informação acionável). */
+/** Mascote do projeto, sempre o mesmo para a mesma pasta. */
+const MASCOTS = ['🦊', '🐼', '🐸', '🦉', '🐙', '🦁', '🐧', '🐨', '🦄', '🐢', '🐝', '🐳', '🦖', '🐱', '🐶', '🦜'];
+const mascotOf = (roomId: string): string => MASCOTS[hash32(roomId) % MASCOTS.length]!;
+
 export const BUBBLE_MAX_W = 220;
 export const ALERT_MAX_W = 340;
 const BUBBLE_H = 20;
@@ -438,7 +443,7 @@ export class Overlay {
       if (room) {
         // endereço antigo de uma mudança: o nome já está na sala nova
         if (!room.present || room.ghost || (anim && anim.walls < 0.6)) continue;
-        this.drawRoomPill(room.info.name, cx, cy, colW - 8, room.accounts, this.countIn(room.id), room.theme.accent, room.lightOn);
+        this.drawRoomPill(`${mascotOf(room.id)} ${room.info.name}`, cx, cy, colW - 8, room.accounts, this.countIn(room.id), room.theme.accent, room.lightOn);
       } else if (CORE_NAMES[vis.id]) {
         this.drawCorePill(CORE_NAMES[vis.id], cx, cy, colW - 8);
       }

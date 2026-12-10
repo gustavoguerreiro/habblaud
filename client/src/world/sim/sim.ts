@@ -32,7 +32,7 @@ import { Character, dirOf, facing } from './character';
 import { Elevator } from './elevator';
 import { RoomFxState } from './github';
 import { RoomState } from './room-state';
-import { countShells, latestShellDone, shellLabel, shellStage, shellWaitSince, spinDir, spinPhase, yawnPhase } from './shell';
+import { countShells, latestShellDone, latestWorkDone, shellLabel, shellStage, shellWaitSince, spinDir, spinPhase, yawnPhase } from './shell';
 import { SpotRegistry } from './spots';
 import type { Step } from './steps';
 import { EXIT_RADIUS, NO_INTENT, stepFree, tileAt, VISITOR_LANYARD, type VisitorIntent } from './visitor';
@@ -45,7 +45,9 @@ import { tr } from '../../../../shared/i18n';
 export type WorldEffect =
   | { kind: 'confetti'; charId: string; at: number }
   | { kind: 'coins'; charId: string; toId: string; at: number }
-  | { kind: 'sparkle'; charId: string; at: number };
+  | { kind: 'sparkle'; charId: string; at: number }
+  | { kind: 'smoke'; charId: string; at: number }
+  | { kind: 'bell'; charId: string; at: number };
 
 export { SHELL_DONE_TOOL } from './shell';
 
@@ -312,6 +314,14 @@ export class Sim {
       ch.shellDoneAt = sd.at;
       this.reactShellDone(ch, !sd.error, now);
     }
+    // teste, build ou commit terminado: confete, fumaça ou sino (uma vez por resultado)
+    const wd = latestWorkDone(a);
+    if (wd && wd.at > ch.workDoneAt) {
+      ch.workDoneAt = wd.at;
+      const commit = wd.tool === 'WorkCommit';
+      ch.setIcon(wd.error ? 'storm' : commit ? 'check' : 'star', wd.error ? SULK_MS : CHEER_MS, now);
+      this.pushEffect({ kind: wd.error ? 'smoke' : commit ? 'bell' : 'confetti', charId: ch.id, at: now });
+    }
     // shells mudam sem mudar o status (ex.: comando em primeiro plano começou/terminou)
     if (prevStatus !== a.status || hadShells || !!a.shells?.length || ch.mode === 'shell' || this.forcedOffline.has(ch.id)) this.refreshMode(ch);
     this.refreshShell(ch, now);
@@ -426,6 +436,7 @@ export class Sim {
     const ch = new Character(a, appearance);
     ch.lastActivityId = a.activity?.id ?? null;
     ch.shellDoneAt = latestShellDone(a)?.at ?? 0;
+    ch.workDoneAt = latestWorkDone(a)?.at ?? 0;
     this.chars.set(a.id, ch);
     if (first) return ch;
     // chegada pelo elevador

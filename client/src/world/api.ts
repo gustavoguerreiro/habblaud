@@ -17,17 +17,17 @@ export interface WorldOptions {
   dayNight: boolean;
   /** (Opcional, aditivo) Ciclo dia/noite: automático, sempre dia ou sempre noite. Vale sobre `dayNight`. */
   daylight?: DaylightMode;
-  /** Tema visual: automático (segue o calendário; ver seasonalThemeFor), nenhum, Natal, Halloween ou Carnaval. */
+  /** Tema visual: automático (segue o calendário; ver seasonalThemeFor), nenhum, Natal, Halloween, Carnaval, Festa Junina, Copa ou Cyberpunk. */
   theme?: OfficeTheme;
 }
 
 /** Tema que o renderer desenha: o escritório original ('none') ou um dos sazonais. */
-export type SeasonalTheme = 'none' | 'christmas' | 'halloween' | 'carnival';
+export type SeasonalTheme = 'none' | 'christmas' | 'halloween' | 'carnival' | 'junina' | 'worldcup' | 'cyberpunk';
 export type OfficeTheme = 'auto' | SeasonalTheme;
 
 /**
  * Tema desenhado numa data (hora local). No automático: Halloween de 1º a 31 de outubro, Natal de 1º de novembro a
- * 26 de dezembro e, no resto do ano, o escritório original. O Carnaval só entra por escolha fixa.
+ * 26 de dezembro e, no resto do ano, o escritório original. Carnaval, Festa Junina, Copa e Cyberpunk só entram por escolha fixa.
  */
 export function seasonalThemeFor(theme: OfficeTheme | undefined, date: Date): SeasonalTheme {
   if (theme && theme !== 'auto') return theme;

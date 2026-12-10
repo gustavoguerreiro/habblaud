@@ -1533,6 +1533,27 @@ function drawCostume(dc: Dc, costume: CharacterFrameRequest['costume']): void {
     b.set(x + 9, y + 4, '#2b1b33');
     b.rect(x + 11, y, 2, 4, '#2fa86a');
     b.rect(x + 12, y - 2, 2, 3, '#e8479a');
+  } else if (costume === 'strawhat') {
+    b.rect(x + 4, y - 1, 6, 4, '#d9a843');
+    b.hline(x + 4, x + 9, y + 2, '#c0392b');
+    b.rect(x - 1, y + 3, 15, 2, '#efc45f');
+    for (const dx of [0, 3, 6, 9, 12]) b.set(x + dx, y + 5, '#c9962f');
+  } else if (costume === 'headband') {
+    // Faixa verde e amarela de torcedor.
+    b.rect(x + 1, y + 2, 12, 2, '#1f9d55');
+    b.hline(x + 1, x + 12, y + 4, '#ffd23f');
+    b.rect(x + 6, y + 2, 2, 2, '#2d5bd0');
+    b.rect(x + 12, y + 4, 2, 4, '#ffd23f');
+  } else if (costume === 'visor') {
+    b.rect(x + 1, y + 7, 12, 2, '#14102b');
+    b.hline(x + 2, x + 11, y + 7, '#35f0e0');
+    b.set(x + 4, y + 7, '#ff3fb4');
+    b.rect(x, y + 6, 1, 4, '#ff3fb4');
+  } else if (costume === 'antenna') {
+    b.vline(x + 10, y - 3, y + 2, '#8a8fb5');
+    b.rect(x + 9, y - 4, 3, 2, '#ff3fb4');
+    b.rect(x + 1, y + 3, 2, 5, '#35f0e0');
+    b.hline(x + 2, x + 11, y + 2, '#2a2450');
   } else {
     // Gola da capa: rosto e crachá continuam visíveis.
     b.rect(x, y + 12, 2, 5, '#702743');

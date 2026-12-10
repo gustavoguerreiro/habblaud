@@ -9,6 +9,8 @@ const enum PK {
   Rain,
   Coin,
   Sparkle,
+  Smoke,
+  Bell,
 }
 
 /** Cores do confete (saturadas, legíveis sobre o piso claro e o carpete). */
@@ -22,9 +24,9 @@ const COIN_SHINE = '#fff6c2';
 const SPARKLE_COLORS: readonly string[] = ['#ffffff', '#fff3a6', '#ffd1f0', '#bfe9ff'];
 
 /** Gravidade por tipo (px/s²). */
-const GRAVITY: Readonly<Record<PK, number>> = { [PK.Popcorn]: 260, [PK.Confetti]: 150, [PK.Rain]: 0, [PK.Coin]: 240, [PK.Sparkle]: -14 };
+const GRAVITY: Readonly<Record<PK, number>> = { [PK.Popcorn]: 260, [PK.Confetti]: 150, [PK.Rain]: 0, [PK.Coin]: 240, [PK.Sparkle]: -14, [PK.Smoke]: -9, [PK.Bell]: 0 };
 /** Arrasto horizontal por tipo (fração perdida por segundo): confete plana, pipoca não. */
-const DRAG: Readonly<Record<PK, number>> = { [PK.Popcorn]: 0, [PK.Confetti]: 2.2, [PK.Rain]: 0, [PK.Coin]: 0, [PK.Sparkle]: 3 };
+const DRAG: Readonly<Record<PK, number>> = { [PK.Popcorn]: 0, [PK.Confetti]: 2.2, [PK.Rain]: 0, [PK.Coin]: 0, [PK.Sparkle]: 3, [PK.Smoke]: 1.5, [PK.Bell]: 0 };
 
 export class Particles {
   readonly cap: number;
@@ -122,6 +124,19 @@ export class Particles {
     }
   }
 
+  /** Fumaça subindo da mesa (teste ou build quebrado). */
+  smoke(x: number, y: number, count = 26): void {
+    for (let i = 0; i < count; i++) {
+      this.spawn(PK.Smoke, x + (Math.random() * 14 - 7), y + (Math.random() * 6 - 3), Math.random() * 12 - 6, -4 - Math.random() * 14, 1.2 + Math.random() * 1.8, i % 3);
+    }
+  }
+
+  /** Um sino balançando sobre a cabeça (commit). */
+  bell(x: number, y: number): void {
+    this.spawn(PK.Bell, x, y, 0, -3, 2.4);
+    this.sparkle(x, y + 6, 6);
+  }
+
   update(dt: number): void {
     const d = Math.min(0.1, Math.max(0, dt));
     let i = 0;
@@ -186,6 +201,24 @@ export class Particles {
           ctx.fillRect(x - 1, y, 3, 1);
           ctx.fillRect(x, y - 1, 1, 3);
         } else ctx.fillRect(x, y, 1, 1);
+      } else if (k === PK.Smoke) {
+        ctx.globalAlpha = Math.min(0.75, left);
+        ctx.fillStyle = ['#4b4f5c', '#6d7280', '#9398a5'][this.color[i] % 3]!;
+        const size = 2 + Math.floor((1 - left) * 3);
+        ctx.fillRect(x, y, size, size);
+      } else if (k === PK.Bell) {
+        ctx.globalAlpha = Math.min(1, left * 4);
+        const swing = Math.round(Math.sin(now / 90) * 2);
+        ctx.fillStyle = COIN_EDGE;
+        ctx.fillRect(x - 1, y - 5, 3, 2);
+        ctx.fillRect(x - 3, y - 3, 7, 6);
+        ctx.fillRect(x - 5, y + 3, 11, 2);
+        ctx.fillStyle = COIN_BODY;
+        ctx.fillRect(x - 2, y - 3, 5, 6);
+        ctx.fillStyle = COIN_SHINE;
+        ctx.fillRect(x - 2, y - 2, 1, 4);
+        ctx.fillStyle = COIN_EDGE;
+        ctx.fillRect(x - 1 + swing, y + 5, 3, 2);
       } else {
         ctx.globalAlpha = 0.9;
         ctx.fillStyle = RAIN_COLOR;

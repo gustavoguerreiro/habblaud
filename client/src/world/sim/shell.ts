@@ -240,3 +240,12 @@ export function spinDir(phase: number, base: Dir): Dir {
   const q = Math.min(3, Math.floor(phase * 4));
   return CLOCKWISE[(i + q + 1) % 4];
 }
+
+/** O teste, build ou commit terminado mais recente (ver WORK_TOOLS). */
+export function latestWorkDone(a: { activity?: Activity; recent?: readonly Activity[] }): Activity | null {
+  let best: Activity | null = null;
+  for (const r of [...(a.recent ?? []), ...(a.activity ? [a.activity] : [])]) {
+    if (r.tool?.startsWith('Work') && (!best || r.at >= best.at)) best = r;
+  }
+  return best;
+}
