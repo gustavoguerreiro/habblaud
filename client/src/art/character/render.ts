@@ -1510,6 +1510,29 @@ function drawCostume(dc: Dc, costume: CharacterFrameRequest['costume']): void {
     b.vline(x + 4, y + 1, y + 4, '#f9ae48');
     b.vline(x + 8, y + 1, y + 4, '#f9ae48');
     b.hline(x + 2, x + 11, y + 5, '#8d4930');
+  } else if (costume === 'headdress') {
+    // Cocar de passista: plumas coloridas e tiara dourada.
+    b.rect(x + 1, y - 1, 2, 5, '#2fa86a');
+    b.rect(x + 3, y - 3, 3, 7, '#e8479a');
+    b.rect(x + 6, y - 4, 2, 8, '#ffd23f');
+    b.rect(x + 8, y - 3, 3, 7, '#3b8ee0');
+    b.rect(x + 11, y - 1, 2, 5, '#9b59d0');
+    b.rect(x + 1, y + 4, 12, 2, '#e9b13c');
+    b.set(x + 6, y + 4, '#fff3b0');
+  } else if (costume === 'clown') {
+    b.rect(x + 6, y - 4, 2, 2, '#ffd23f');
+    b.rect(x + 5, y - 2, 4, 2, '#e8479a');
+    b.rect(x + 4, y, 6, 2, '#3b8ee0');
+    b.rect(x + 3, y + 2, 8, 2, '#e8479a');
+    b.hline(x + 2, x + 11, y + 4, '#ffd23f');
+  } else if (costume === 'mask') {
+    // Máscara de baile presa na testa, com plumas de um lado.
+    b.rect(x + 2, y + 3, 10, 3, '#9b3fc4');
+    b.hline(x + 2, x + 11, y + 3, '#ffd23f');
+    b.set(x + 4, y + 4, '#2b1b33');
+    b.set(x + 9, y + 4, '#2b1b33');
+    b.rect(x + 11, y, 2, 4, '#2fa86a');
+    b.rect(x + 12, y - 2, 2, 3, '#e8479a');
   } else {
     // Gola da capa: rosto e crachá continuam visíveis.
     b.rect(x, y + 12, 2, 5, '#702743');

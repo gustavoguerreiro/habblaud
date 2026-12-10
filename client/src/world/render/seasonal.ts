@@ -5,6 +5,10 @@ import { renderSeasonalProp, type SeasonalProp } from '../../art/seasonal';
 import type { SeasonalTheme } from '../api';
 import type { AreaLayout, WallSegment } from '../layout/types';
 
+/** Cores de confete e serpentina do Carnaval. */
+const CARNIVAL = ['#e8479a', '#ffd23f', '#3b8ee0', '#2fa86a', '#9b59d0'];
+const carnivalColor = (i: number): string => CARNIVAL[Math.abs(i) % CARNIVAL.length]!;
+
 const sprites = new Map<SeasonalProp, Sprite>();
 function prop(kind: SeasonalProp): Sprite {
   let sprite = sprites.get(kind);
@@ -22,6 +26,7 @@ function prop(kind: SeasonalProp): Sprite {
 export function seasonalCostume(theme: SeasonalTheme, seed: number): CharacterFrameRequest['costume'] {
   if (theme === 'christmas') return 'santa';
   if (theme === 'halloween') return (['witch', 'pumpkin', 'vampire'] as const)[(seed >>> 0) % 3];
+  if (theme === 'carnival') return (['mask', 'headdress', 'clown'] as const)[(seed >>> 0) % 3];
   return undefined;
 }
 
@@ -31,18 +36,20 @@ export function seasonalFurniture(theme: SeasonalTheme, kind: FurnitureKind, are
   if (kind === 'plant_tall') {
     const first = area.furniture.find((f) => f.kind === 'plant_tall');
     if (!first || hash32(first.id) !== seed) return null;
+    if (theme === 'carnival') return prop(seed % 2 === 0 ? 'drum' : 'balloons');
     return prop(theme === 'christmas' ? 'tree' : seed % 3 === 0 ? 'ghost' : 'pumpkin');
   }
-  if (kind === 'plant_small') return prop(theme === 'christmas' ? 'gift' : 'pumpkin');
+  if (kind === 'plant_small') return prop(theme === 'christmas' ? 'gift' : theme === 'carnival' ? 'balloons' : 'pumpkin');
   return null;
 }
 
 export function seasonalRugColor(theme: SeasonalTheme, original: string): string {
-  return theme === 'christmas' ? '#a93649' : theme === 'halloween' ? '#60416f' : original;
+  return theme === 'christmas' ? '#a93649' : theme === 'halloween' ? '#60416f' : theme === 'carnival' ? '#1f8a6d' : original;
 }
 
 export function seasonalWallStyle(theme: SeasonalTheme, original: WallStyle): WallStyle {
   if (theme === 'none' || original.pattern === 'glass') return original;
+  if (theme === 'carnival') return { ...original, base: mix(original.base, '#ffd9ec', 0.22), trim: '#b0388a' };
   return { ...original, base: mix(original.base, theme === 'christmas' ? '#ffe3b4' : '#bc97d1', 0.18), trim: theme === 'christmas' ? '#4e7756' : '#725486' };
 }
 
@@ -57,7 +64,13 @@ export function decorateSeasonalRug(ctx: CanvasRenderingContext2D, theme: Season
   ctx.fillRect(x + 4, y + h - 5, w - 8, 1);
   for (let cx = x + 14; cx < x + w - 10; cx += 28) {
     const cy = Math.round(y + h / 2);
-    if (theme === 'christmas') {
+    if (theme === 'carnival') {
+      // Confete espalhado.
+      for (const [i, [dx, dy]] of [[-8, -3], [-3, 2], [1, -4], [5, 3], [9, -1]].entries()) {
+        ctx.fillStyle = carnivalColor(i + cx);
+        ctx.fillRect(cx + dx!, cy + dy!, 2, 2);
+      }
+    } else if (theme === 'christmas') {
       ctx.fillRect(cx - 4, cy, 9, 1);
       ctx.fillRect(cx, cy - 4, 1, 9);
       for (const d of [-2, 2]) {
@@ -80,6 +93,11 @@ export function decorateSeasonalRug(ctx: CanvasRenderingContext2D, theme: Season
 export function decorateSeasonalWall(ctx: CanvasRenderingContext2D, theme: SeasonalTheme, wall: WallSegment): void {
   if (theme === 'none' || wall.kind !== 'face') return;
   ctx.save();
+  if (theme === 'carnival') {
+    drawStreamers(ctx, wall);
+    ctx.restore();
+    return;
+  }
   const x0 = Math.round(wall.x + 3), end = Math.floor(wall.x + wall.w - 3), y = Math.round(wall.y + 5);
   for (let x = x0; x < end; x++) {
     if (wall.doorways?.some((d) => x >= d.x - 1 && x < d.x + d.w + 1)) continue;
@@ -119,10 +137,29 @@ export function decorateSeasonalWall(ctx: CanvasRenderingContext2D, theme: Seaso
   ctx.restore();
 }
 
+/** Duas serpentinas cruzadas e bandeirolas coloridas no alto da parede. */
+function drawStreamers(ctx: CanvasRenderingContext2D, wall: Extract<WallSegment, { kind: 'face' }>): void {
+  const x0 = Math.round(wall.x + 3), end = Math.floor(wall.x + wall.w - 3), y = Math.round(wall.y + 5);
+  for (let x = x0; x < end; x++) {
+    if (wall.doorways?.some((d) => x >= d.x - 1 && x < d.x + d.w + 1)) continue;
+    const t = x - x0;
+    const wave = Math.round(Math.sin((t / 24) * Math.PI) * 2);
+    ctx.fillStyle = carnivalColor(Math.floor(t / 24));
+    ctx.fillRect(x, y + 2 + wave, 1, 2);
+    ctx.fillStyle = carnivalColor(Math.floor(t / 24) + 2);
+    ctx.fillRect(x, y + 2 - wave, 1, 1);
+    if (t % 12 < 5) {
+      const half = Math.abs((t % 12) - 2);
+      ctx.fillStyle = carnivalColor(Math.floor(t / 12) + 1);
+      ctx.fillRect(x, y + 5, 1, 5 - half * 2);
+    }
+  }
+}
+
 /** Guirlandas nas molduras dos elevadores (sem cobrir a porta animada). */
 export function decorateElevator(ctx: CanvasRenderingContext2D, theme: SeasonalTheme, x: number, y: number): void {
   if (theme === 'none') return;
-  const sprite = prop(theme === 'christmas' ? 'wreath' : 'bat');
+  const sprite = prop(theme === 'christmas' ? 'wreath' : theme === 'carnival' ? 'mask' : 'bat');
   ctx.drawImage(sprite.canvas, Math.round(x - sprite.ax), Math.round(y - 19 - sprite.ay));
 }
 
@@ -134,7 +171,7 @@ function glowSprite(theme: SeasonalTheme): HTMLCanvasElement {
     canvas.width = canvas.height = 34;
     const ctx = canvas.getContext('2d')!;
     const glow = ctx.createRadialGradient(17, 17, 1, 17, 17, 17);
-    glow.addColorStop(0, theme === 'christmas' ? '#ffd58b' : '#d8a5ed');
+    glow.addColorStop(0, theme === 'christmas' ? '#ffd58b' : theme === 'carnival' ? '#ff9fd0' : '#d8a5ed');
     glow.addColorStop(1, 'rgba(255,220,180,0)');
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, 34, 34);
@@ -158,7 +195,7 @@ export function drawSeasonalLights(ctx: CanvasRenderingContext2D, theme: Seasona
       ctx.globalAlpha = light * 0.3;
       ctx.drawImage(glowSprite(theme), Math.round(x - 17), wall.y - 8);
       ctx.globalAlpha = light * 0.85;
-      ctx.fillStyle = theme === 'christmas' ? '#ffe4a9' : '#ffd181';
+      ctx.fillStyle = theme === 'christmas' ? '#ffe4a9' : theme === 'carnival' ? carnivalColor(Math.floor(x / 24)) : '#ffd181';
       ctx.fillRect(Math.round(x), wall.y + 9, 2, 2);
     }
     ctx.restore();
@@ -167,17 +204,18 @@ export function drawSeasonalLights(ctx: CanvasRenderingContext2D, theme: Seasona
 }
 
 export function drawSeasonalWindow(ctx: CanvasRenderingContext2D, theme: SeasonalTheme, glass: { x: number; y: number; w: number; h: number }, now: number, seed: number): void {
-  if (theme !== 'christmas') return;
+  if (theme !== 'christmas' && theme !== 'carnival') return;
   ctx.save();
   ctx.beginPath();
   ctx.rect(glass.x, glass.y, glass.w, glass.h);
   ctx.clip();
   ctx.fillStyle = '#edf3f3';
   ctx.globalAlpha *= 0.7;
-  ctx.fillRect(glass.x, glass.y + glass.h - 2, glass.w, 2);
+  if (theme === 'christmas') ctx.fillRect(glass.x, glass.y + glass.h - 2, glass.w, 2);
   for (let i = 0; i < 12; i++) {
     const x = ((seed >>> 0) + i * 17) % Math.max(1, Math.floor(glass.w));
     const y = (Math.floor(now / 180) + i * 11) % Math.max(1, Math.floor(glass.h));
+    if (theme === 'carnival') ctx.fillStyle = carnivalColor(i);
     ctx.fillRect(Math.floor(glass.x + x), Math.floor(glass.y + y), 1, 1);
   }
   ctx.restore();

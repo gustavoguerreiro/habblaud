@@ -22,6 +22,7 @@ describe('tema do escritório', () => {
       expect(seasonalThemeFor('none', date)).toBe('none');
       expect(seasonalThemeFor('christmas', date)).toBe('christmas');
       expect(seasonalThemeFor('halloween', date)).toBe('halloween');
+      expect(seasonalThemeFor('carnival', date)).toBe('carnival');
     }
   });
 });

@@ -22,7 +22,7 @@ const TITLE_ID = 'ui-world-dialog-title';
 /** O que as Configurações precisam do World: a dica do tema em Aparência e o envio do tema escolhido ao prédio. */
 export interface WorldThemeLink {
   readonly themeNote: HTMLElement;
-  onThemePicked(theme: WorldThemeChoice): Promise<void>;
+  onThemePicked(theme: WorldThemeChoice | 'carnival'): Promise<void>;
 }
 
 export class WorldDialog implements UiComponent, WorldThemeLink {
@@ -71,7 +71,7 @@ export class WorldDialog implements UiComponent, WorldThemeLink {
     return this.group.themeNote;
   }
 
-  onThemePicked(theme: WorldThemeChoice): Promise<void> {
+  onThemePicked(theme: WorldThemeChoice | 'carnival'): Promise<void> {
     return this.group.onThemePicked(theme);
   }
 

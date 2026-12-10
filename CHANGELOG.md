@@ -10,6 +10,12 @@ do meio (0.**3**.0).
 
 ## [Não lançado]
 
+### Adicionado
+
+- **Tema de Carnaval no escritório:** surdos e balões no lugar das plantas, serpentinas e bandeirolas nas paredes,
+  confete nos tapetes e nas janelas, e máscaras, cocares e chapéus de palhaço nos personagens. Em **Configurações ›
+  Aparência**, por escolha fixa (o automático não muda). É só local: não vai para o Habblaud World.
+
 ## [1.0.3] - 2026-10-16
 
 ### Corrigido

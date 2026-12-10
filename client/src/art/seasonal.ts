@@ -2,7 +2,7 @@
 import { PixelBuf } from './core/pixbuf';
 import type { BufSprite } from './core/sprite';
 
-export type SeasonalProp = 'tree' | 'gift' | 'pumpkin' | 'ghost' | 'wreath' | 'bat';
+export type SeasonalProp = 'tree' | 'gift' | 'pumpkin' | 'ghost' | 'wreath' | 'bat' | 'drum' | 'balloons' | 'mask';
 
 export function renderSeasonalProp(kind: SeasonalProp): BufSprite {
   const b = new PixelBuf(40, 64);
@@ -73,6 +73,39 @@ export function renderSeasonalProp(kind: SeasonalProp): BufSprite {
     rect(15, 55, 4, 4, '#c93945');
     rect(21, 55, 4, 4, '#c93945');
     rect(19, 54, 2, 4, '#f07368');
+  } else if (kind === 'drum') {
+    // Surdo com as baquetas.
+    b.shadow(20, 59, 13, 2, '#252c39', 0.2);
+    rect(10, 42, 20, 17, '#2fa86a');
+    rect(10, 42, 20, 3, '#e8e4da');
+    rect(10, 56, 20, 3, '#e8e4da');
+    for (let x = 11; x < 29; x += 6) {
+      rect(x, 47, 3, 3, '#ffd23f');
+      rect(x + 3, 50, 3, 3, '#ffd23f');
+    }
+    rect(7, 36, 3, 3, '#e8479a');
+    rect(10, 39, 3, 3, '#80573d');
+    rect(30, 36, 3, 3, '#3b8ee0');
+    rect(27, 39, 3, 3, '#80573d');
+  } else if (kind === 'balloons') {
+    b.shadow(20, 59, 7, 2, '#252c39', 0.2);
+    b.vline(20, 36, 59, '#8a8f9c');
+    for (const [x, y, c] of [[9, 20, '#e8479a'], [22, 17, '#ffd23f'], [16, 30, '#3b8ee0'], [25, 29, '#2fa86a']] as const) {
+      rect(x + 1, y, 7, 11, c);
+      rect(x, y + 2, 9, 7, c);
+      rect(x + 2, y + 2, 2, 3, '#fff4ed');
+    }
+    rect(17, 55, 7, 5, '#9b59d0');
+  } else if (kind === 'mask') {
+    rect(11, 47, 18, 7, '#9b3fc4');
+    rect(13, 54, 5, 2, '#9b3fc4');
+    rect(22, 54, 5, 2, '#9b3fc4');
+    rect(11, 47, 18, 2, '#ffd23f');
+    rect(14, 50, 4, 3, '#2b1b33');
+    rect(22, 50, 4, 3, '#2b1b33');
+    rect(17, 40, 3, 7, '#2fa86a');
+    rect(20, 38, 3, 9, '#e8479a');
+    rect(23, 41, 3, 6, '#3b8ee0');
   } else {
     rect(18, 51, 5, 6, '#47344f');
     rect(10, 50, 9, 4, '#47344f');

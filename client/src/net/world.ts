@@ -748,7 +748,7 @@ export class FakeWorldApi implements WorldClient {
     const b = acc.building;
     if (!b || b.paused) return;
     const at = this.now();
-    const uplink: WorldUplink = { ...structuredClone(FAKE_UPLINK as WorldUplink), theme: seasonalThemeFor(this.theme, new Date(at)) };
+    const uplink: WorldUplink = { ...structuredClone(FAKE_UPLINK as WorldUplink), theme: seasonalThemeFor(this.theme, new Date(at)) as WorldUplink['theme'] };
     const bytes = uplinkBytes(uplink);
     const ack: WorldUplinkAck = this.rejectCode ? { ok: false, error: this.rejectCode, at } : { ok: true, at, bytes };
     b.last = { at, bytes, uplink, ack };
