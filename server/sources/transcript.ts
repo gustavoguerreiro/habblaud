@@ -4,7 +4,7 @@
 // Tipos de linha desconhecidos são ignorados; uma linha inválida nunca derruba a leitura.
 import { createReadStream } from 'node:fs';
 import type { Activity, AgentStats, PendingReply, TaskItem, TaskStatus } from '../../shared/types';
-import { APP_PLAN_TOOL, APP_WRAP_UP_TOOL, describePrompt, describeShellJob, describeTool, maskSecrets, maskedCut, SPECIAL, truncate, wrapUpReply, type ActivityDescription } from '../../shared/activity';
+import { APP_PLAN_TOOL, APP_WRAP_UP_TOOL, describePrompt, describeShellJob, describeTool, maskSecrets, maskedCut, SPECIAL, truncate, wrapUpReply, type ActivityDescription, workKindOf, type WorkKind } from '../../shared/activity';
 import type { GitHubEvent } from '../../shared/github';
 import { detectGitHubNotification, detectGitHubResult, githubCallOf, type GitHubCall } from './github';
 import type { ShellStart } from './shells';
@@ -190,6 +190,8 @@ export interface TranscriptState {
   stopRequests: Map<string, string>;
   /** Chamadas que podem virar evento do GitHub (gh/git push, MCP do GitHub), até o resultado. */
   github: Map<string, GitHubCall>;
+  /** Testes, builds e commits chamados, até o resultado. */
+  work: Map<string, WorkKind>;
   /** Uso de tokens já contado por mensagem (as linhas de uma mensagem trazem o uso parcial). */
   usageByMsg: Map<string, { tin: number; tout: number }>;
   /** Ids das primeiras mensagens da janela lida (para não contar duas vezes ao mesclar o prefixo). */
@@ -239,6 +241,7 @@ export function createTranscriptState(opts: { trackPrefix?: boolean } = {}): Tra
     toolNames: new Map(),
     stopRequests: new Map(),
     github: new Map(),
+    work: new Map(),
     usageByMsg: new Map(),
     firstMsgIds: opts.trackPrefix ? new Set() : null,
     seq: 0,
@@ -546,6 +549,8 @@ class LineParser {
     this.push(describeTool(name, input), { suffix, tool: name, toolUseId: id, msgId });
     const gh = githubCallOf(name, input);
     if (gh) remember(s.github, id, gh, 64);
+    const work = (name === 'Bash' || name === 'PowerShell') && input.run_in_background !== true ? workKindOf(String(input.command ?? '')) : undefined;
+    if (work) remember(s.work, id, work, 64);
 
     switch (name) {
       case 'Agent':
@@ -715,6 +720,8 @@ class LineParser {
     const name = s.toolNames.get(id);
     s.pendingTools.delete(id);
     const isError = b.is_error === true;
+    // Antes de qualquer atividade deste resultado: ele é o da ferramenta em andamento?
+    const ofCurrentTool = !s.current || s.current.toolUseId === id;
     const tur = (this.j.toolUseResult && typeof this.j.toolUseResult === 'object' ? this.j.toolUseResult : {}) as Record<string, unknown>;
 
     if (isError && !interrupted) {
@@ -773,6 +780,13 @@ class LineParser {
       const sig: TranscriptSignal = { type: 'shellResult', toolUseId: id, error: isError };
       if (bgId && !isError) sig.taskId = bgId;
       this.out.signals.push(sig);
+    }
+
+    // Teste, build ou commit terminado: vira uma atividade própria (o escritório reage).
+    const work = s.work.get(id);
+    if (work) {
+      s.work.delete(id);
+      if (!bgId && !interrupted && !(isError && REJECTED.test(textOf(b.content)))) this.push(SPECIAL.workDone(work, !isError), { suffix: `:w:${id}`, current: ofCurrentTool });
     }
 
     // Eventos do GitHub: em segundo plano, o desfecho chega na notificação de término.

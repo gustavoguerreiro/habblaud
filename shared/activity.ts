@@ -897,6 +897,23 @@ export function formatDuration(ms: number): string {
 
 /** Marcador (Activity.tool) do fim de um shell em segundo plano: o mundo comemora (ou lamenta, com `error`). */
 export const SHELL_DONE_TOOL = 'ShellDone';
+
+/** Comandos cujo desfecho o escritório comemora ou lamenta. */
+export type WorkKind = 'test' | 'build' | 'commit';
+
+/** Marcadores (Activity.tool) do resultado de um teste, build ou commit. */
+export const WORK_TOOLS: Record<WorkKind, string> = { test: 'WorkTest', build: 'WorkBuild', commit: 'WorkCommit' };
+
+/** O que o comando faz, quando é um teste, um build ou um commit. */
+export function workKindOf(command: string): WorkKind | undefined {
+  // No começo do comando ou depois de um encadeamento: citar "git commit" num grep não conta.
+  const at = String.raw`(?:^|&&|\|\||;|\n)\s*(?:[A-Z_]+=\S+\s+)*(?:npx\s+)?`;
+  const has = (re: string) => new RegExp(at + re).test(command);
+  if (has(String.raw`git(?:\s+-[Cc]\s+\S+)*\s+commit\b`)) return 'commit';
+  if (has(String.raw`(?:(?:npm|pnpm|yarn|bun)\s+(?:run\s+)?test|vitest|jest|pytest|phpunit|rspec|(?:go|cargo|deno)\s+test|dotnet\s+test)\b`)) return 'test';
+  if (has(String.raw`(?:(?:npm|pnpm|yarn|bun)\s+(?:run\s+)?build|(?:vite|next|cargo|go|dotnet|docker)\s+build|tsc|make|mvn\s+package|gradle\s+build)\b`)) return 'build';
+  return undefined;
+}
 /** Marcador (Activity.tool) do balão "Esperando o shell", sintetizado enquanto o status é 'shell'. */
 export const SHELL_WAIT_TOOL = 'ShellWait';
 
@@ -961,6 +978,15 @@ export const SPECIAL = {
    * Fim de um shell em segundo plano (marcador 'ShellDone'): sucesso "Shell terminou: <rótulo> (<duração>)",
    * falha "Shell falhou: <rótulo>" e morto "Shell interrompido: <rótulo>" (os dois com `error`).
    */
+  workDone: (kind: WorkKind, ok: boolean): MarkedDescription => {
+    const [icon, text] =
+      kind === 'commit'
+        ? ok ? ['🔔', tr('Commit feito')] : ['❌', tr('O commit falhou')]
+        : kind === 'test'
+          ? ok ? ['✅', tr('Testes passaram')] : ['💨', tr('Testes falharam')]
+          : ok ? ['✅', tr('Build concluído')] : ['💨', tr('O build quebrou')];
+    return { ...make(kind === 'commit' ? 'git' : kind === 'test' ? 'test' : 'run', icon, text), tool: WORK_TOOLS[kind], ...(ok ? {} : { error: true }) };
+  },
   shellDone: (label: string | undefined, outcome: ShellOutcome, ms?: number, detail?: string): MarkedDescription => {
     if (outcome === 'failed') return { ...make('run', '❌', fitLabel(tr('Shell falhou: '), label), detail), tool: SHELL_DONE_TOOL, error: true };
     if (outcome === 'killed') return { ...make('run', '🛑', fitLabel(tr('Shell interrompido: '), label), detail), tool: SHELL_DONE_TOOL, error: true };

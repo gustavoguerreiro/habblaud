@@ -10,6 +10,8 @@
 // A janela chama render() a cada quadro sujo: o miolo só é refeito quando a tela muda (senão o que foi digitado e o
 // foco se perderiam); o status é buscado ao abrir a janela, depois de cada ação e quando o meta.world do snapshot
 // muda, nunca dentro do render.
+import type { OfficeTheme } from '../../world/api';
+import { isWorldThemeChoice } from '../../../../shared/world/api';
 import { getLocale, intlLocale, tr } from '../../../../shared/i18n';
 import type { Appearance } from '../../art/api';
 import {
@@ -348,10 +350,11 @@ export class WorldSettingsGroup {
    * A escolha de Aparência › Tema do escritório também vai para o prédio (PUT /api/world/theme), quando o World está
    * ligado e a conta aprovada. Se não der, a dica do tema mostra o erro (o escritório troca de tema do mesmo jeito).
    */
-  async onThemePicked(theme: WorldThemeChoice): Promise<void> {
+  async onThemePicked(theme: OfficeTheme): Promise<void> {
     const client = this.client;
     this.themePickedAt = ++this.themeClock;
-    if (!this.themeLinked || !client) return;
+    // Os temas de escolha fixa são só do escritório: o World não os conhece.
+    if (!isWorldThemeChoice(theme) || !this.themeLinked || !client) return;
     const req = ++this.themeReq;
     this.themeInflight++;
     const r = await client.setTheme(theme).finally(() => this.themeInflight--);
@@ -369,6 +372,7 @@ export class WorldSettingsGroup {
   private syncTheme(st: WorldStatus, askedAt: number): void {
     if (!this.themeLinked || st.state !== 'approved' || this.themeInflight > 0 || askedAt < this.themePickedAt) return;
     const pref = this.ctx.prefs.theme;
+    if (!isWorldThemeChoice(pref)) return;
     if (st.theme && st.theme !== pref) this.ctx.updatePrefs({ theme: st.theme });
     else if (!st.theme && pref !== 'auto') void this.onThemePicked(pref);
   }

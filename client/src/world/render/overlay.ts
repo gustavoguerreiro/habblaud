@@ -4,6 +4,7 @@
 // Organização: tudo o que flutua (placas, pílulas, balões, etiquetas) disputa espaço na tela.
 // Os itens são POSICIONADOS em ordem decrescente de prioridade (quem chega depois desvia, vira
 // só o ícone ou é descartado) e DESENHADOS em ordem crescente (o mais importante fica por cima).
+import { hash32 } from '../../../../shared/hash';
 import { TILE } from '../../art/api';
 import type { WorldOptions } from '../api';
 import type { Camera } from '../camera';
@@ -34,6 +35,10 @@ const CORE_FONT_SMALL = `600 9.5px ${UI_FONT}`;
 const signFont = (size: number) => `700 ${size}px ${UI_FONT}`;
 
 /** Largura máxima dos balões (o de alerta é maior: o motivo é a informação acionável). */
+/** Mascote do projeto, sempre o mesmo para a mesma pasta. */
+const MASCOTS = ['🦊', '🐼', '🐸', '🦉', '🐙', '🦁', '🐧', '🐨', '🦄', '🐢', '🐝', '🐳', '🦖', '🐱', '🐶', '🦜'];
+const mascotOf = (roomId: string): string => MASCOTS[hash32(roomId) % MASCOTS.length]!;
+
 export const BUBBLE_MAX_W = 220;
 export const ALERT_MAX_W = 340;
 const BUBBLE_H = 20;
@@ -533,7 +538,7 @@ export class Overlay {
 
   private drawRoomPill(room: RoomState, cx: number, cy: number, maxW: number, now: number): void {
     const { ctx } = this;
-    const name = room.info.name;
+    const name = `${mascotOf(room.id)} ${room.info.name}`;
     const count = this.countIn(room.id);
     let dots = room.accounts.filter((a) => this.sim.accounts.has(a));
     let countText = count > 0 ? String(count) : '';

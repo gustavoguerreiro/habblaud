@@ -10,6 +10,19 @@ do meio (0.**3**.0).
 
 ## [Não lançado]
 
+### Adicionado
+
+- **Tema do Botafogo:** preto e branco, estrela solitária nos tapetes e nos elevadores, bandeira, o Biriba no lugar das
+  plantas e personagens de boné ou cachecol. Também só local e por escolha fixa.
+- **Temas Festa Junina, Copa e Cyberpunk**, também só locais e por escolha fixa.
+- **Alerta de limite:** com 80% da janela de 5 horas usada, as bordas do escritório escurecem e um aviso aparece (a
+  partir de 95%, vermelho).
+- **O escritório reage** a testes e builds (confete quando passam, fumaça quando quebram) e a commits (um sino).
+- **Mascote por projeto** na placa de cada sala.
+- **Tema de Carnaval no escritório:** surdos e balões no lugar das plantas, serpentinas e bandeirolas nas paredes,
+  confete nos tapetes e nas janelas, e máscaras, cocares e chapéus de palhaço nos personagens. Em **Configurações ›
+  Aparência**, por escolha fixa (o automático não muda). É só local: não vai para o Habblaud World.
+
 ### Alterado
 
 - A caixa de escritório vazio agora pode ser fechada pelo botão X; ela volta quando o escritório deixa de estar vazio e fica vazio novamente. Contribuição de @edu-lara (#279).

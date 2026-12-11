@@ -2,7 +2,8 @@
 import { PixelBuf } from './core/pixbuf';
 import type { BufSprite } from './core/sprite';
 
-export type SeasonalProp = 'tree' | 'gift' | 'pumpkin' | 'ghost' | 'wreath' | 'bat';
+export type SeasonalProp = 'tree' | 'gift' | 'pumpkin' | 'ghost' | 'wreath' | 'bat' | 'drum' | 'balloons' | 'mask'
+  | 'bonfire' | 'corn' | 'lantern' | 'trophy' | 'ball' | 'flag' | 'neon' | 'drone' | 'banner' | 'dog' | 'star';
 
 export function renderSeasonalProp(kind: SeasonalProp): BufSprite {
   const b = new PixelBuf(40, 64);
@@ -73,6 +74,130 @@ export function renderSeasonalProp(kind: SeasonalProp): BufSprite {
     rect(15, 55, 4, 4, '#c93945');
     rect(21, 55, 4, 4, '#c93945');
     rect(19, 54, 2, 4, '#f07368');
+  } else if (kind === 'drum') {
+    // Surdo com as baquetas.
+    b.shadow(20, 59, 13, 2, '#252c39', 0.2);
+    rect(10, 42, 20, 17, '#2fa86a');
+    rect(10, 42, 20, 3, '#e8e4da');
+    rect(10, 56, 20, 3, '#e8e4da');
+    for (let x = 11; x < 29; x += 6) {
+      rect(x, 47, 3, 3, '#ffd23f');
+      rect(x + 3, 50, 3, 3, '#ffd23f');
+    }
+    rect(7, 36, 3, 3, '#e8479a');
+    rect(10, 39, 3, 3, '#80573d');
+    rect(30, 36, 3, 3, '#3b8ee0');
+    rect(27, 39, 3, 3, '#80573d');
+  } else if (kind === 'balloons') {
+    b.shadow(20, 59, 7, 2, '#252c39', 0.2);
+    b.vline(20, 36, 59, '#8a8f9c');
+    for (const [x, y, c] of [[9, 20, '#e8479a'], [22, 17, '#ffd23f'], [16, 30, '#3b8ee0'], [25, 29, '#2fa86a']] as const) {
+      rect(x + 1, y, 7, 11, c);
+      rect(x, y + 2, 9, 7, c);
+      rect(x + 2, y + 2, 2, 3, '#fff4ed');
+    }
+    rect(17, 55, 7, 5, '#9b59d0');
+  } else if (kind === 'mask') {
+    rect(11, 47, 18, 7, '#9b3fc4');
+    rect(13, 54, 5, 2, '#9b3fc4');
+    rect(22, 54, 5, 2, '#9b3fc4');
+    rect(11, 47, 18, 2, '#ffd23f');
+    rect(14, 50, 4, 3, '#2b1b33');
+    rect(22, 50, 4, 3, '#2b1b33');
+    rect(17, 40, 3, 7, '#2fa86a');
+    rect(20, 38, 3, 9, '#e8479a');
+    rect(23, 41, 3, 6, '#3b8ee0');
+  } else if (kind === 'bonfire') {
+    b.shadow(20, 59, 13, 2, '#252c39', 0.2);
+    rect(9, 55, 22, 4, '#6b4428');
+    rect(12, 52, 16, 3, '#80573d');
+    rect(13, 42, 14, 10, '#e5532f');
+    rect(16, 36, 8, 8, '#e5532f');
+    rect(19, 31, 3, 6, '#f2893b');
+    rect(16, 44, 8, 8, '#ffb52e');
+    rect(18, 47, 4, 5, '#ffe58a');
+  } else if (kind === 'corn') {
+    b.shadow(20, 59, 8, 2, '#252c39', 0.2);
+    rect(17, 42, 7, 16, '#f2c230');
+    for (let y = 44; y < 56; y += 3) for (let x = 18; x < 23; x += 2) b.set(x, y, '#c98a12');
+    rect(14, 50, 4, 9, '#4d9361');
+    rect(23, 48, 4, 11, '#387956');
+  } else if (kind === 'lantern') {
+    b.vline(20, 36, 41, '#8a8f9c');
+    rect(15, 41, 11, 3, '#2d5bd0');
+    rect(13, 44, 15, 9, '#e8479a');
+    rect(17, 44, 3, 9, '#ffd23f');
+    rect(23, 44, 3, 9, '#ffd23f');
+    rect(15, 53, 11, 3, '#2d5bd0');
+  } else if (kind === 'trophy') {
+    b.shadow(20, 59, 10, 2, '#252c39', 0.2);
+    rect(13, 38, 14, 10, '#ffcf3a');
+    rect(9, 40, 4, 5, '#e6ae22');
+    rect(27, 40, 4, 5, '#e6ae22');
+    rect(15, 40, 2, 6, '#fff3b0');
+    rect(17, 48, 6, 6, '#e6ae22');
+    rect(13, 54, 14, 5, '#1f7a45');
+  } else if (kind === 'ball') {
+    b.shadow(20, 59, 8, 2, '#252c39', 0.2);
+    rect(15, 47, 10, 13, '#f4f2ea');
+    rect(13, 49, 14, 9, '#f4f2ea');
+    rect(18, 51, 4, 4, '#2b2f3a');
+    for (const [x, y] of [[14, 49], [24, 49], [15, 57], [23, 57]]) rect(x, y, 2, 2, '#2b2f3a');
+  } else if (kind === 'flag') {
+    rect(9, 43, 22, 14, '#1f9d55');
+    rect(17, 45, 6, 2, '#ffd23f');
+    rect(13, 47, 14, 6, '#ffd23f');
+    rect(17, 53, 6, 2, '#ffd23f');
+    rect(17, 47, 6, 6, '#2d5bd0');
+  } else if (kind === 'neon') {
+    b.shadow(20, 59, 9, 2, '#252c39', 0.25);
+    rect(18, 50, 4, 9, '#2a2450');
+    rect(9, 34, 22, 17, '#1a1535');
+    rect(12, 37, 16, 2, '#35f0e0');
+    rect(12, 37, 2, 11, '#35f0e0');
+    rect(17, 42, 11, 2, '#ff3fb4');
+    rect(26, 42, 2, 6, '#ff3fb4');
+    rect(17, 46, 11, 2, '#ff3fb4');
+  } else if (kind === 'drone') {
+    rect(15, 47, 11, 7, '#4a4e75');
+    rect(18, 49, 5, 3, '#35f0e0');
+    rect(7, 44, 10, 2, '#9aa0c8');
+    rect(24, 44, 10, 2, '#9aa0c8');
+    rect(11, 46, 2, 3, '#4a4e75');
+    rect(28, 46, 2, 3, '#4a4e75');
+    b.set(20, 55, '#ff3fb4');
+  } else if (kind === 'banner') {
+    // Bandeira listrada com o quadro preto e a estrela solitária.
+    b.shadow(20, 59, 8, 2, '#252c39', 0.2);
+    b.vline(8, 24, 59, '#8a8f9c');
+    for (let i = 0; i < 7; i++) rect(9, 26 + i * 3, 25, 3, i % 2 ? '#f4f4f4' : '#17181c');
+    rect(9, 26, 13, 12, '#17181c');
+    rect(15, 28, 1, 2, '#ffffff');
+    rect(12, 30, 7, 2, '#ffffff');
+    rect(13, 32, 5, 2, '#ffffff');
+    rect(13, 34, 2, 2, '#ffffff');
+    rect(16, 34, 2, 2, '#ffffff');
+  } else if (kind === 'dog') {
+    // Biriba, o cachorrinho preto e branco.
+    b.shadow(20, 59, 11, 2, '#252c39', 0.2);
+    rect(14, 49, 15, 7, '#f4f4f4');
+    rect(20, 49, 6, 4, '#17181c');
+    for (const x of [14, 18, 22, 26]) rect(x, 56, 3, 4, '#f4f4f4');
+    rect(9, 43, 9, 9, '#f4f4f4');
+    rect(9, 43, 4, 5, '#17181c');
+    rect(8, 42, 3, 7, '#17181c');
+    rect(17, 42, 2, 5, '#17181c');
+    rect(15, 46, 1, 2, '#17181c');
+    rect(8, 49, 3, 2, '#17181c');
+    rect(29, 45, 2, 6, '#17181c');
+  } else if (kind === 'star') {
+    rect(11, 37, 19, 21, '#17181c');
+    rect(20, 39, 2, 4, '#ffffff');
+    rect(19, 43, 4, 3, '#ffffff');
+    rect(13, 46, 16, 3, '#ffffff');
+    rect(16, 49, 10, 3, '#ffffff');
+    rect(17, 52, 3, 3, '#ffffff');
+    rect(22, 52, 3, 3, '#ffffff');
   } else {
     rect(18, 51, 5, 6, '#47344f');
     rect(10, 50, 9, 4, '#47344f');

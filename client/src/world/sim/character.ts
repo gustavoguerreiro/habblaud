@@ -115,6 +115,8 @@ export class Character {
   reactUntil = 0;
   /** `at` da última Activity 'ShellDone' já tratada (as anteriores à chegada não comemoram). */
   shellDoneAt = 0;
+  /** Último resultado de teste, build ou commit já encenado. */
+  workDoneAt = 0;
   /** Render: próxima pipoca que pula do balde (epoch ms). */
   popcornAt = 0;
 

@@ -1510,6 +1510,63 @@ function drawCostume(dc: Dc, costume: CharacterFrameRequest['costume']): void {
     b.vline(x + 4, y + 1, y + 4, '#f9ae48');
     b.vline(x + 8, y + 1, y + 4, '#f9ae48');
     b.hline(x + 2, x + 11, y + 5, '#8d4930');
+  } else if (costume === 'headdress') {
+    // Cocar de passista: plumas coloridas e tiara dourada.
+    b.rect(x + 1, y - 1, 2, 5, '#2fa86a');
+    b.rect(x + 3, y - 3, 3, 7, '#e8479a');
+    b.rect(x + 6, y - 4, 2, 8, '#ffd23f');
+    b.rect(x + 8, y - 3, 3, 7, '#3b8ee0');
+    b.rect(x + 11, y - 1, 2, 5, '#9b59d0');
+    b.rect(x + 1, y + 4, 12, 2, '#e9b13c');
+    b.set(x + 6, y + 4, '#fff3b0');
+  } else if (costume === 'clown') {
+    b.rect(x + 6, y - 4, 2, 2, '#ffd23f');
+    b.rect(x + 5, y - 2, 4, 2, '#e8479a');
+    b.rect(x + 4, y, 6, 2, '#3b8ee0');
+    b.rect(x + 3, y + 2, 8, 2, '#e8479a');
+    b.hline(x + 2, x + 11, y + 4, '#ffd23f');
+  } else if (costume === 'mask') {
+    // Máscara de baile presa na testa, com plumas de um lado.
+    b.rect(x + 2, y + 3, 10, 3, '#9b3fc4');
+    b.hline(x + 2, x + 11, y + 3, '#ffd23f');
+    b.set(x + 4, y + 4, '#2b1b33');
+    b.set(x + 9, y + 4, '#2b1b33');
+    b.rect(x + 11, y, 2, 4, '#2fa86a');
+    b.rect(x + 12, y - 2, 2, 3, '#e8479a');
+  } else if (costume === 'strawhat') {
+    b.rect(x + 4, y - 1, 6, 4, '#d9a843');
+    b.hline(x + 4, x + 9, y + 2, '#c0392b');
+    b.rect(x - 1, y + 3, 15, 2, '#efc45f');
+    for (const dx of [0, 3, 6, 9, 12]) b.set(x + dx, y + 5, '#c9962f');
+  } else if (costume === 'headband') {
+    // Faixa verde e amarela de torcedor.
+    b.rect(x + 1, y + 2, 12, 2, '#1f9d55');
+    b.hline(x + 1, x + 12, y + 4, '#ffd23f');
+    b.rect(x + 6, y + 2, 2, 2, '#2d5bd0');
+    b.rect(x + 12, y + 4, 2, 4, '#ffd23f');
+  } else if (costume === 'visor') {
+    b.rect(x + 1, y + 7, 12, 2, '#14102b');
+    b.hline(x + 2, x + 11, y + 7, '#35f0e0');
+    b.set(x + 4, y + 7, '#ff3fb4');
+    b.rect(x, y + 6, 1, 4, '#ff3fb4');
+  } else if (costume === 'antenna') {
+    b.vline(x + 10, y - 3, y + 2, '#8a8fb5');
+    b.rect(x + 9, y - 4, 3, 2, '#ff3fb4');
+    b.rect(x + 1, y + 3, 2, 5, '#35f0e0');
+    b.hline(x + 2, x + 11, y + 2, '#2a2450');
+  } else if (costume === 'starcap') {
+    // Boné preto com a estrela branca.
+    b.rect(x + 2, y, 10, 5, '#17181c');
+    b.hline(x, x + 13, y + 4, '#17181c');
+    b.set(x + 7, y, '#ffffff');
+    b.hline(x + 5, x + 9, y + 1, '#ffffff');
+    b.hline(x + 6, x + 8, y + 2, '#ffffff');
+    b.set(x + 6, y + 3, '#ffffff');
+    b.set(x + 8, y + 3, '#ffffff');
+  } else if (costume === 'scarf') {
+    // Cachecol listrado, com uma ponta solta.
+    for (let i = 0; i < 12; i++) b.vline(x + 1 + i, y + 13, y + 14, i % 4 < 2 ? '#17181c' : '#f4f4f4');
+    for (let i = 0; i < 5; i++) b.hline(x + 9, x + 11, y + 15 + i, i % 2 ? '#f4f4f4' : '#17181c');
   } else {
     // Gola da capa: rosto e crachá continuam visíveis.
     b.rect(x, y + 12, 2, 5, '#702743');
