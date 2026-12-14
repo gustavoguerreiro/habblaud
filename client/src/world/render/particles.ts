@@ -11,6 +11,9 @@ const enum PK {
   Sparkle,
   Smoke,
   Bell,
+  Monster,
+  Chest,
+  Note,
 }
 
 /** Cores do confete (saturadas, legíveis sobre o piso claro e o carpete). */
@@ -24,9 +27,9 @@ const COIN_SHINE = '#fff6c2';
 const SPARKLE_COLORS: readonly string[] = ['#ffffff', '#fff3a6', '#ffd1f0', '#bfe9ff'];
 
 /** Gravidade por tipo (px/s²). */
-const GRAVITY: Readonly<Record<PK, number>> = { [PK.Popcorn]: 260, [PK.Confetti]: 150, [PK.Rain]: 0, [PK.Coin]: 240, [PK.Sparkle]: -14, [PK.Smoke]: -9, [PK.Bell]: 0 };
+const GRAVITY: Readonly<Record<PK, number>> = { [PK.Popcorn]: 260, [PK.Confetti]: 150, [PK.Rain]: 0, [PK.Coin]: 240, [PK.Sparkle]: -14, [PK.Smoke]: -9, [PK.Bell]: 0, [PK.Monster]: 0, [PK.Chest]: 0, [PK.Note]: -6 };
 /** Arrasto horizontal por tipo (fração perdida por segundo): confete plana, pipoca não. */
-const DRAG: Readonly<Record<PK, number>> = { [PK.Popcorn]: 0, [PK.Confetti]: 2.2, [PK.Rain]: 0, [PK.Coin]: 0, [PK.Sparkle]: 3, [PK.Smoke]: 1.5, [PK.Bell]: 0 };
+const DRAG: Readonly<Record<PK, number>> = { [PK.Popcorn]: 0, [PK.Confetti]: 2.2, [PK.Rain]: 0, [PK.Coin]: 0, [PK.Sparkle]: 3, [PK.Smoke]: 1.5, [PK.Bell]: 0, [PK.Monster]: 0, [PK.Chest]: 0, [PK.Note]: 1 };
 
 export class Particles {
   readonly cap: number;
@@ -137,6 +140,23 @@ export class Particles {
     this.sparkle(x, y + 6, 6);
   }
 
+  /** Monstro que aparece ao lado de quem quebrou o teste ou o build (tema Vilarejo). */
+  monster(x: number, y: number): void {
+    this.smoke(x, y, 10);
+    this.spawn(PK.Monster, x, y, 0, 0, 6);
+  }
+
+  /** Baú que se abre com brilho (tema Vilarejo). */
+  chest(x: number, y: number): void {
+    this.spawn(PK.Chest, x, y, 0, 0, 3.5);
+    this.sparkle(x, y - 6, 12);
+  }
+
+  /** Notas musicais da fanfarra do commit (tema Vilarejo). */
+  notes(x: number, y: number): void {
+    for (let i = 0; i < 5; i++) this.spawn(PK.Note, x + (i - 2) * 7, y - (i % 2) * 4, (i - 2) * 3, -8 - Math.random() * 6, 1.6 + i * 0.15, i % 3);
+  }
+
   update(dt: number): void {
     const d = Math.min(0.1, Math.max(0, dt));
     let i = 0;
@@ -219,6 +239,47 @@ export class Particles {
         ctx.fillRect(x - 2, y - 2, 1, 4);
         ctx.fillStyle = COIN_EDGE;
         ctx.fillRect(x - 1 + swing, y + 5, 3, 2);
+      } else if (k === PK.Monster) {
+        ctx.globalAlpha = Math.min(1, left * 6);
+        const squash = Math.floor(now / 180) % 2;
+        const r = (dx: number, dy: number, w: number, h: number, c: string) => {
+          ctx.fillStyle = c;
+          ctx.fillRect(x + dx, y + dy, w, h);
+        };
+        r(-9, 1, 19, 2, 'rgba(0,0,0,.3)');
+        r(-10 - squash, -11 + squash * 2, 21 + squash * 2, 12 - squash * 2, '#3a1550');
+        r(-9 - squash, -10 + squash * 2, 19 + squash * 2, 10 - squash * 2, '#8b47b0');
+        r(-6, -14 + squash * 2, 13, 4, '#8b47b0');
+        r(-7, -16 + squash * 2, 3, 3, '#e6dcc0');
+        r(5, -16 + squash * 2, 3, 3, '#e6dcc0');
+        r(-5, -9 + squash, 4, 4, '#fff');
+        r(2, -9 + squash, 4, 4, '#fff');
+        r(-3, -7 + squash, 2, 2, '#c0181a');
+        r(2, -7 + squash, 2, 2, '#c0181a');
+        r(-4, -3, 9, 2, '#1a0a20');
+        r(-3, -3, 1, 1, '#fff');
+        r(3, -3, 1, 1, '#fff');
+      } else if (k === PK.Chest) {
+        ctx.globalAlpha = Math.min(1, left * 4);
+        const r = (dx: number, dy: number, w: number, h: number, c: string) => {
+          ctx.fillStyle = c;
+          ctx.fillRect(x + dx, y + dy, w, h);
+        };
+        r(-10, -10, 20, 12, '#2a1a10');
+        r(-9, -9, 18, 10, '#9a6434');
+        r(-9, -5, 18, 2, COIN_BODY);
+        r(-2, -6, 4, 4, COIN_BODY);
+        const open = left < 0.85;
+        r(-9, open ? -19 : -13, 18, 5, '#bf8750');
+        r(-9, open ? -15 : -9, 18, 1, COIN_EDGE);
+        if (open) r(-7, -12, 14, 3, COIN_SHINE);
+      } else if (k === PK.Note) {
+        ctx.globalAlpha = Math.min(1, left * 3);
+        ctx.fillStyle = [COIN_SHINE, '#9ff0c0', '#ffd1f0'][this.color[i] % 3]!;
+        ctx.fillRect(x, y - 6, 1, 7);
+        ctx.fillRect(x + 1, y - 6, 3, 1);
+        ctx.fillRect(x + 3, y - 5, 1, 2);
+        ctx.fillRect(x - 2, y, 3, 2);
       } else {
         ctx.globalAlpha = 0.9;
         ctx.fillStyle = RAIN_COLOR;

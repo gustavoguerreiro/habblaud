@@ -1483,13 +1483,94 @@ function itemPos(dc: Dc): Pt | null {
 
 // ---------------------------------------------------------------- composição
 
+/** Orelhas pontudas, dos dois lados da cabeça. */
+function ears(b: PixelBuf, x: number, y: number, skin: string): void {
+  b.rect(x - 1, y + 7, 2, 2, skin);
+  b.set(x - 2, y + 6, skin);
+  b.rect(x + 12, y + 7, 2, 2, skin);
+  b.set(x + 14, y + 6, skin);
+}
+
 /** Usa o mesmo rig da cabeça para acompanhar quique, cochilo e poses sentadas. */
 function drawCostume(dc: Dc, costume: CharacterFrameRequest['costume']): void {
   if (!costume) return;
   const { b, r } = dc;
   const x = HX + r.lean;
   const y = HY + r.ub + r.hd;
-  if (costume === 'santa') {
+  if (costume === 'hylian') {
+    ears(b, x, y, dc.a.skin);
+  } else if (costume === 'bandana') {
+    // Lenço de aldeão na cabeça.
+    b.rect(x + 1, y + 1, 11, 3, '#c9b283');
+    b.hline(x + 2, x + 10, y, '#dcc89c');
+    b.rect(x + 11, y + 3, 3, 4, '#b29a6a');
+    ears(b, x, y, dc.a.skin);
+  } else if (costume === 'link') {
+    // Gorro pontudo caindo para trás e orelhas compridas.
+    b.rect(x + 1, y - 1, 11, 4, '#2f8a44');
+    b.rect(x + 3, y - 3, 8, 2, '#2f8a44');
+    b.rect(x + 10, y - 2, 4, 4, '#2f8a44');
+    b.rect(x + 12, y + 2, 3, 4, '#277539');
+    b.rect(x + 13, y + 6, 2, 3, '#277539');
+    b.hline(x + 1, x + 11, y + 3, '#1f5e2e');
+    b.hline(x + 3, x + 8, y - 2, '#46a84a');
+    ears(b, x, y, '#f3c7a0');
+  } else if (costume === 'kokiri') {
+    // Folha na cabeça e uma fadinha do lado.
+    b.hline(x + 2, x + 10, y + 1, '#2c6b33');
+    b.rect(x + 4, y - 1, 5, 2, '#46a84a');
+    b.set(x + 8, y - 2, '#7cc765');
+    b.rect(x + 15, y - 1, 2, 2, '#dff8ff');
+    b.set(x + 14, y - 2, '#9fd8f0');
+    b.set(x + 17, y - 2, '#9fd8f0');
+    ears(b, x, y, '#f3c7a0');
+  } else if (costume === 'zora') {
+    // Cauda-barbatana na cabeça e barbatanas laterais.
+    b.rect(x + 3, y - 2, 7, 4, '#62b6da');
+    b.rect(x + 8, y - 4, 5, 3, '#4a9cc4');
+    b.rect(x + 12, y - 2, 3, 6, '#2a6f9c');
+    b.vline(x + 6, y - 2, y + 2, '#2a6f9c');
+    b.rect(x - 1, y + 5, 2, 7, '#4a9cc4');
+    b.rect(x + 12, y + 5, 2, 7, '#4a9cc4');
+  } else if (costume === 'sheikah') {
+    // Máscara no rosto, cabelo branco preso e o olho vermelho no peito.
+    b.rect(x + 1, y + 10, 11, 2, '#2b3a67');
+    b.rect(x + 10, y - 2, 3, 3, '#e8e8ee');
+    b.rect(x + 12, y, 2, 6, '#c9c9d6');
+    b.hline(x + 1, x + 11, y + 2, '#2b3a67');
+    b.rect(x + 5, y + 15, 3, 2, '#c0392b');
+    b.set(x + 6, y + 17, '#c0392b');
+    ears(b, x, y, '#d6a07a');
+  } else if (costume === 'goron') {
+    // Carapaça de pedra em volta da cabeça.
+    b.rect(x, y - 2, 13, 5, '#8a6a44');
+    b.rect(x - 2, y, 3, 9, '#8a6a44');
+    b.rect(x + 12, y, 3, 9, '#8a6a44');
+    b.rect(x + 2, y - 4, 4, 3, '#a58457');
+    b.rect(x + 8, y - 3, 3, 2, '#a58457');
+    b.set(x + 1, y, '#c9a873');
+    b.set(x + 7, y - 1, '#c9a873');
+    b.rect(x - 3, y + 14, 3, 4, '#a58457');
+    b.rect(x + 13, y + 14, 3, 4, '#a58457');
+  } else if (costume === 'gerudo') {
+    // Rabo de cavalo alto, joia na testa e véu.
+    b.rect(x + 5, y - 3, 6, 3, '#c8321e');
+    b.rect(x + 9, y - 4, 4, 4, '#e0452c');
+    b.rect(x + 12, y - 1, 3, 10, '#c8321e');
+    b.hline(x + 2, x + 10, y + 3, '#e9c45a');
+    b.rect(x + 6, y + 3, 2, 2, '#35d0c0');
+    b.rect(x + 2, y + 10, 9, 2, '#d8d0e0');
+  } else if (costume === 'rito') {
+    // Bico, penacho e asas.
+    b.rect(x + 4, y + 10, 5, 2, '#e8a020');
+    b.hline(x + 5, x + 7, y + 12, '#c07a10');
+    b.rect(x + 3, y - 3, 3, 4, '#b8322c');
+    b.rect(x + 7, y - 2, 3, 3, '#b8322c');
+    b.rect(x - 3, y + 13, 3, 7, '#e9e4d6');
+    b.rect(x + 13, y + 13, 3, 7, '#e9e4d6');
+    b.hline(x - 3, x - 1, y + 20, '#b8322c');
+    b.hline(x + 13, x + 15, y + 20, '#b8322c');
+  } else if (costume === 'santa') {
     b.rect(x + 2, y, 9, 4, '#c93945');
     b.rect(x + 4, y - 2, 5, 2, '#e95452');
     b.rect(x + 9, y - 1, 3, 3, '#a82436');

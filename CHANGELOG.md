@@ -12,6 +12,9 @@ do meio (0.**3**.0).
 
 ### Adicionado
 
+- **Tema Vilarejo:** o escritório vira uma vila de aventura, com grama, estrada de terra, casas e muros de pedra, e cada
+  agente veste a espécie da função dele. Bancadas com grimório, fogueiras, barris e portais no lugar dos móveis; monstro no
+  teste quebrado, baú no que passa, fanfarra no commit e corações para o limite de 5 horas. Só local e por escolha fixa.
 - **Tema do Botafogo:** preto e branco, estrela solitária nos tapetes e nos elevadores, bandeira, o Biriba no lugar das
   plantas e personagens de boné ou cachecol. Também só local e por escolha fixa.
 - **Temas Festa Junina, Copa e Cyberpunk**, também só locais e por escolha fixa.

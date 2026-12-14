@@ -27,6 +27,9 @@ interface PartyStyle {
   stars?: boolean;
 }
 
+/** Sem enfeites sazonais: o escritório original e o vilarejo (que tem o seu próprio cenário). */
+const isPlain = (theme: SeasonalTheme): boolean => theme === 'none' || theme === 'village';
+
 const PARTY: Partial<Record<SeasonalTheme, PartyStyle>> = {
   botafogo: {
     colors: ['#17181c', '#f4f4f4'], costumes: ['starcap', 'scarf'], big: ['banner', 'dog'], small: 'ball', elevator: 'star',
@@ -76,7 +79,7 @@ export function seasonalCostume(theme: SeasonalTheme, seed: number): CharacterFr
 
 /** Reutiliza footprints de plantas: nenhuma nova colisão ou mudança de caminhos. */
 export function seasonalFurniture(theme: SeasonalTheme, kind: FurnitureKind, area: AreaLayout, seed: number): Sprite | null {
-  if (theme === 'none' || area.kind === 'restroom') return null;
+  if (isPlain(theme) || area.kind === 'restroom') return null;
   if (kind === 'plant_tall') {
     const first = area.furniture.find((f) => f.kind === 'plant_tall');
     if (!first || hash32(first.id) !== seed) return null;
@@ -93,7 +96,7 @@ export function seasonalRugColor(theme: SeasonalTheme, original: string): string
 }
 
 export function seasonalWallStyle(theme: SeasonalTheme, original: WallStyle): WallStyle {
-  if (theme === 'none' || original.pattern === 'glass') return original;
+  if (isPlain(theme) || original.pattern === 'glass') return original;
   const party = PARTY[theme];
   if (party) return { ...original, base: mix(original.base, party.wall, party.wallMix), trim: party.trim };
   return { ...original, base: mix(original.base, theme === 'christmas' ? '#ffe3b4' : '#bc97d1', 0.18), trim: theme === 'christmas' ? '#4e7756' : '#725486' };
@@ -101,7 +104,7 @@ export function seasonalWallStyle(theme: SeasonalTheme, original: WallStyle): Wa
 
 /** Motivos de tapete (cacheados junto com o piso). */
 export function decorateSeasonalRug(ctx: CanvasRenderingContext2D, theme: SeasonalTheme, rug: { x: number; y: number; w: number; h: number }): void {
-  if (theme === 'none') return;
+  if (isPlain(theme)) return;
   const x = Math.round(rug.x), y = Math.round(rug.y), w = Math.floor(rug.w), h = Math.floor(rug.h);
   if (w < 25 || h < 16) return;
   ctx.save();
@@ -145,7 +148,7 @@ export function decorateSeasonalRug(ctx: CanvasRenderingContext2D, theme: Season
 
 /** Enfeites no alto da parede, longe das telas e placas. Os vãos ficam livres. */
 export function decorateSeasonalWall(ctx: CanvasRenderingContext2D, theme: SeasonalTheme, wall: WallSegment): void {
-  if (theme === 'none' || wall.kind !== 'face') return;
+  if (isPlain(theme) || wall.kind !== 'face') return;
   ctx.save();
   const party = PARTY[theme];
   if (party) {
@@ -213,7 +216,7 @@ function drawStreamers(ctx: CanvasRenderingContext2D, wall: Extract<WallSegment,
 
 /** Guirlandas nas molduras dos elevadores (sem cobrir a porta animada). */
 export function decorateElevator(ctx: CanvasRenderingContext2D, theme: SeasonalTheme, x: number, y: number): void {
-  if (theme === 'none') return;
+  if (isPlain(theme)) return;
   const sprite = prop(PARTY[theme]?.elevator ?? (theme === 'christmas' ? 'wreath' : 'bat'));
   ctx.drawImage(sprite.canvas, Math.round(x - sprite.ax), Math.round(y - 19 - sprite.ay));
 }
@@ -237,7 +240,7 @@ function glowSprite(theme: SeasonalTheme): HTMLCanvasElement {
 
 /** Luz decorativa suave, limitada à face da parede. Não interfere com salas apagadas. */
 export function drawSeasonalLights(ctx: CanvasRenderingContext2D, theme: SeasonalTheme, layout: AreaLayout, light: number): void {
-  if (theme === 'none' || light <= 0.01) return;
+  if (isPlain(theme) || light <= 0.01) return;
   ctx.save();
   for (const wall of layout.walls) {
     if (wall.kind !== 'face') continue;

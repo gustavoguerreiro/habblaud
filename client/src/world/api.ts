@@ -30,7 +30,7 @@ export interface WorldOptions {
 export type CoreLayout = 'full' | 'compact';
 
 /** Tema que o renderer desenha: o escritório original ('none') ou um dos sazonais. */
-export type SeasonalTheme = 'none' | 'christmas' | 'halloween' | 'carnival' | 'junina' | 'worldcup' | 'cyberpunk' | 'botafogo';
+export type SeasonalTheme = 'none' | 'christmas' | 'halloween' | 'carnival' | 'junina' | 'worldcup' | 'cyberpunk' | 'botafogo' | 'village';
 export type OfficeTheme = 'auto' | SeasonalTheme;
 
 /**

@@ -62,6 +62,13 @@ export function playVoice(ac: AudioContext, dest: AudioNode, kind: SoundKind, t:
       tone(ac, out, 'sine', 1318.5, t, 0.08 * g, 0.012, 1.1);
       tone(ac, out, 'sine', 1174.7, t + 0.14, 0.1 * g, 0.012, 1.1);
       return;
+    case 'fanfare':
+      // fanfarra curta: três notas subindo e um acorde que segura
+      [392, 523.3, 659.3].forEach((f, i) => tone(ac, out, 'triangle', f, t + i * 0.12, 0.13 * g, 0.008, 0.16));
+      tone(ac, out, 'triangle', 784, t + 0.38, 0.13 * g, 0.01, 0.9);
+      tone(ac, out, 'sine', 523.3, t + 0.38, 0.07 * g, 0.01, 0.9);
+      tone(ac, out, 'sine', 987.8, t + 0.38, 0.05 * g, 0.01, 0.9);
+      return;
     case 'pop':
       // "pop": varredura curta para baixo
       tone(ac, out, 'triangle', 740, t, 0.14 * g, 0.008, 0.15, 330);

@@ -22,6 +22,7 @@ import { Lighting } from './lighting';
 import { Particles } from './particles';
 import { carSprite, propSprite, shadowSprite } from './props';
 import { countBadge, fallbackIcon } from './shell-sprites';
+import { linkOf, speciesOf, villageAppearance, villageArt } from './village';
 import { decorateElevator, drawSeasonalLights, drawSeasonalWindow, seasonalCostume, seasonalFurniture } from './seasonal';
 import { buildAreaVis, furnitureSprites, opaqueBounds, paintShell, toWallVis, WALL_MARGIN, wallItemOrigin, wallSprites, type AreaVis, type FurnVis, type WallVis } from './scene';
 
@@ -157,10 +158,12 @@ export class Renderer {
   private clearColor = '#7fae62';
   private grass: CanvasPattern | null = null;
   private theme: SeasonalTheme = 'none';
+  /** A arte do escritório, antes de o tema trocar por outra (ver sync). */
+  private baseArt?: ArtModule;
 
   constructor(
     public canvas: HTMLCanvasElement,
-    private readonly art: ArtModule,
+    private art: ArtModule,
     private readonly sim: Sim,
     private readonly camera: Camera,
   ) {
@@ -188,6 +191,8 @@ export class Renderer {
     const sim = this.sim;
     const themeChanged = theme !== this.theme;
     this.theme = theme;
+    this.baseArt ??= this.art;
+    this.art = theme === 'village' ? villageArt(this.baseArt) : this.baseArt;
     const assetsChanged = this.builtAssetsVersion !== this.assetsVersion || themeChanged;
     if (this.baseCols !== sim.building.cols || assetsChanged) this.buildBase();
     if (this.layoutVersion !== sim.layoutVersion || assetsChanged) {
@@ -233,11 +238,12 @@ export class Renderer {
     const ctx = c.getContext('2d')!;
     ctx.imageSmoothingEnabled = false;
     ctx.translate(-this.baseX, -this.baseY);
+    const village = this.theme === 'village';
     paintShell(this.art, ctx, this.exterior.floors, []);
     // faixas da rua
     const ly = this.exterior.streetY + Math.round(this.exterior.streetH / 2) - 1;
     ctx.fillStyle = 'rgba(255,236,170,0.75)';
-    for (let x = this.baseX + 4; x < this.baseX + c.width; x += 24) ctx.fillRect(x, ly, 12, 2);
+    if (!village) for (let x = this.baseX + 4; x < this.baseX + c.width; x += 24) ctx.fillRect(x, ly, 12, 2);
     this.shells = [];
     this.shellWindows = [];
     for (let col = coreCols(); col < cols; col++) {
@@ -248,7 +254,7 @@ export class Renderer {
         for (const w of sh.windows) this.shellWindows.push(toWallVis(w, `shell:${sh.slot}`));
       }
     }
-    this.desaturate(ctx);
+    if (!village) this.desaturate(ctx);
     // fundo além da área desenhada: a própria grama (amostra espelhada 2x2, sem emendas), já no
     // tom da borda da vinheta
     const s = 4 * TILE;
@@ -1049,6 +1055,19 @@ export class Renderer {
     ctx.globalAlpha = 1;
   }
 
+  /** Fantasia do tema; no vilarejo, o agente inteiro vira a espécie da função dele. */
+  private dress(req: CharacterFrameRequest, ch: Character): void {
+    if (this.theme !== 'village') {
+      req.costume = seasonalCostume(this.theme, ch.info.seed);
+      return;
+    }
+    let species = speciesOf(ch.info);
+    if (species === 'hylian' && ch.id === linkOf([...this.sim.chars.values()].map((c) => c.info))) species = 'link';
+    req.appearance = villageAppearance(ch.appearance, species, ch.info.seed);
+    // um em cada três aldeões usa lenço
+    req.costume = species === 'hylian' && (ch.info.seed >>> 0) % 3 === 0 ? 'bandana' : species;
+  }
+
   private drawCharacter(ch: Character, now: number, sel: { agent: string | null; hover: string | null }): void {
     const { ctx } = this;
     const head = this.headOf(ch);
@@ -1072,7 +1091,7 @@ export class Renderer {
     req.pose = ch.pose;
     req.held = ch.held;
     req.seated = ch.seated;
-    req.costume = seasonalCostume(this.theme, ch.info.seed);
+    this.dress(req, ch);
     try {
       sprite = this.charSprite(req, ch.animT);
     } catch {
@@ -1240,7 +1259,11 @@ export class Renderer {
       const e = fx[i];
       const head = this.heads.get(e.charId);
       if (!head || !head.visible || now - e.at > 1500) continue;
-      if (e.kind === 'confetti') this.particles.confetti(head.x, head.y - 4);
+      const village = this.theme === 'village';
+      if (village && e.kind === 'confetti') this.particles.chest(head.x + 17, head.y + 24);
+      else if (village && e.kind === 'smoke') this.particles.monster(head.x + 18, head.y + 26);
+      else if (village && e.kind === 'bell') this.particles.notes(head.x, head.y - 4);
+      else if (e.kind === 'confetti') this.particles.confetti(head.x, head.y - 4);
       else if (e.kind === 'sparkle') this.particles.sparkle(head.x, head.y + 4);
       else if (e.kind === 'smoke') this.particles.smoke(head.x, head.y + 6);
       else if (e.kind === 'bell') this.particles.bell(head.x, head.y - 8);
@@ -1277,7 +1300,7 @@ export class Renderer {
       req.pose = ch.pose === 'groom' ? 'groom' : 'stand';
       req.held = ch.pose === 'groom' ? ch.held : 'none';
       req.seated = false;
-      req.costume = seasonalCostume(this.theme, ch.info.seed);
+      this.dress(req, ch);
       let s: Sprite;
       try {
         s = this.charSprite(req, ch.animT);
@@ -1371,6 +1394,11 @@ export class Renderer {
   }
 
   private updateCars(now: number, dt: number): void {
+    // No vilarejo não passam carros.
+    if (this.theme === 'village') {
+      this.cars.length = 0;
+      return;
+    }
     const b = this.exterior.bounds;
     const x0 = b.x * TILE - 40;
     const x1 = (b.x + b.w) * TILE + 40;

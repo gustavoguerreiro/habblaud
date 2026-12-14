@@ -134,7 +134,7 @@ export interface CharacterFrameRequest {
   /** Para poses que podem ser em pé ou sentado (raise_hand, read, talk). */
   seated?: boolean;
   /** Acessório sazonal; ausente mantém a aparência original. */
-  costume?: 'santa' | 'witch' | 'pumpkin' | 'vampire' | 'mask' | 'headdress' | 'clown' | 'strawhat' | 'headband' | 'visor' | 'antenna' | 'starcap' | 'scarf';
+  costume?: 'santa' | 'witch' | 'pumpkin' | 'vampire' | 'mask' | 'headdress' | 'clown' | 'strawhat' | 'headband' | 'visor' | 'antenna' | 'starcap' | 'scarf' | 'link' | 'hylian' | 'bandana' | 'kokiri' | 'zora' | 'sheikah' | 'goron' | 'gerudo' | 'rito';
 }
 
 export type FurnitureKind =

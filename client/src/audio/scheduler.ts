@@ -5,13 +5,14 @@ import type { SoundCueKind } from '../world/api';
 /** Categorias que o usuário liga/desliga nas configurações. */
 export type SoundCategory = 'alerts' | 'keys' | 'elevator' | 'social';
 /** Sons: o sino de "precisa de você", o estalo de tarefa concluída e os do ambiente. */
-export type SoundKind = 'chime' | 'pop' | SoundCueKind;
+export type SoundKind = 'chime' | 'pop' | 'fanfare' | SoundCueKind;
 
 export const SOUND_CATEGORIES: readonly SoundCategory[] = ['alerts', 'keys', 'elevator', 'social'];
 
 export const CATEGORY_OF: Readonly<Record<SoundKind, SoundCategory>> = {
   chime: 'alerts',
   pop: 'alerts',
+  fanfare: 'alerts',
   keys: 'keys',
   elevator: 'elevator',
   pingpong: 'social',
@@ -23,6 +24,7 @@ export const CATEGORY_OF: Readonly<Record<SoundKind, SoundCategory>> = {
 export const MIN_GAP_MS: Readonly<Record<SoundKind, number>> = {
   chime: 1_200,
   pop: 1_200,
+  fanfare: 1_200,
   keys: 600,
   elevator: 1_500,
   pingpong: 200,
@@ -34,6 +36,7 @@ export const MIN_GAP_MS: Readonly<Record<SoundKind, number>> = {
 const CHANNEL: Readonly<Record<SoundKind, string>> = {
   chime: 'alerts',
   pop: 'alerts',
+  fanfare: 'alerts',
   keys: 'keys',
   elevator: 'elevator',
   pingpong: 'pingpong',

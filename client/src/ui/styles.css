@@ -11853,3 +11853,26 @@ html.is-replay #world {
   width: 10px;
   height: 10px;
 }
+
+/* Corações do tema Vilarejo. */
+.ui-hearts {
+  position: fixed;
+  top: 108px;
+  right: 16px;
+  display: flex;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: rgba(20, 24, 36, 0.75);
+  font-size: 22px;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.ui-hearts__one {
+  color: #ff4d5e;
+}
+
+.ui-hearts__one--empty {
+  color: #5a4650;
+}
